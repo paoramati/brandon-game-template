@@ -2,6 +2,8 @@
 
 TypeScript + Vite game drawn on a 2D canvas. `HACKING.md` says which folder holds what. `IDEAS.md` is the wish list.
 
+If someone sounds non-technical or unsure, offer a guided session (the `start-session` skill). Otherwise work as a normal developer assistant.
+
 ## Commands
 
 - `node dev.js`: dev server with live reload, on http://localhost:5173 or the next free port. Check whether it is already running first.
