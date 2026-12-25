@@ -17,7 +17,7 @@ irm https://claude.ai/install.ps1 | iex
 
 **Mac:** use the links above.
 
-Then close the window and open a new one, so it can find the new tools.
+Then close the window. On Windows, use **Command Prompt** from here on, as PowerShell can block some of these commands. On a Mac, open a new Terminal window.
 
 ## 2. Sign in to GitHub
 
@@ -44,6 +44,8 @@ git config --global user.email "you@example.com"
 gh repo clone OWNER/GAME
 cd GAME
 ```
+
+Use your own GitHub account. Someone using the owner's sign-in counts as the owner, so nobody is asked to review their changes.
 
 **To make your own:** get this template, then follow "Make a new game" in the [README](README.md).
 

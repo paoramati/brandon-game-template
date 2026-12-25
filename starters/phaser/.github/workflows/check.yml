@@ -1,5 +1,6 @@
 name: Check
 on: [push, pull_request]
+# main's protection waits for these jobs by name, so don't rename them.
 jobs:
   syntax:
     runs-on: ubuntu-latest

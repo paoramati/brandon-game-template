@@ -25,7 +25,10 @@ If the repo has a `starters/` folder, it is the template, not a game. Offer to m
 
 1. **Protect unsaved work.** If `git status --porcelain` shows anything, make a save point before any branch change. On `main`, first run `git checkout -b <name>-YYYY-MM-DD`, which carries the edits along, and stay on that branch for the session. If an older branch of theirs also has unfinished work, tell them it is safe and ask which to continue. On any other branch, commit there.
 2. Run `git fetch origin +refs/heads/main:refs/remotes/origin/main`. If it fails (no internet, say), carry on with what is here.
-3. Unless you just made a branch, take the first result of `git branch --list '<name>-[0-9]*' --sort=-committerdate`:
+3. **Look for work in other places.** Work can sit outside `<name>-` branches, for example after a session that was not guided. If the current branch is not one of theirs, run `git log origin/main..HEAD --oneline`:
+   - **On `main`, and it lists save points:** `git checkout -b <name>-YYYY-MM-DD`, which keeps them, and stay there.
+   - **On another branch, and it lists save points:** stay there if the work is this builder's. If it may be someone else's, ask before leaving it, and say it is safe.
+4. Unless you have already settled on a branch, take the first result of `git branch --list '<name>-[0-9]*' --sort=-committerdate`:
    - **It has work not yet in the game:** switch to it. `git log origin/main..<branch>` lists the save points. Work already shared but not merged counts.
    - **It has nothing new, or none exists:** `git checkout --no-track -b <name>-YYYY-MM-DD origin/main`, using today's date. A branch is also finished when `gh pr list --head <branch> --state merged --json headRefOid` shows its latest commit, even if the log lists save points.
    - **You cannot tell:** keep going on the existing branch.

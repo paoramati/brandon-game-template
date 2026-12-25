@@ -178,20 +178,26 @@ function githubAccount() {
     const reply = run("gh", ["api", "user", "--include"]);
     const scopes = reply.match(/^x-oauth-scopes:(.*)$/im)?.[1];
     return { login: JSON.parse(reply.slice(reply.indexOf("{"))).login, scopes };
-  } catch {
-    return undefined;
+  } catch (error) {
+    if (/auth login|HTTP 401|gh is not installed/i.test(error.message)) return undefined;
+    stop(`Could not reach GitHub, so nothing was changed: ${error.message}`);
   }
 }
 
 /** Stops before anything is written if GitHub would turn the game away. */
-function checkGitHub(account, { name, folder, finish }) {
+function checkGitHub(account, { name, folder, finish, github }) {
   if (!account) stop("You are not signed in to GitHub. Install gh from https://cli.github.com, run gh auth login, then try again.");
   if (account.scopes?.trim() && !/\bworkflow\b/.test(account.scopes))
     stop("Your GitHub sign-in cannot add the game's automatic checks. Run this, then try again:\n  gh auth refresh -s workflow");
   const repo = `${account.login}/${name}`;
   if (finish && works("git", ["remote", "get-url", "origin"], { cwd: folder })) {
     const origin = run("git", ["remote", "get-url", "origin"], { cwd: folder });
-    if (!origin.toLowerCase().replace(/\.git$/, "").endsWith(`github.com/${repo}`.toLowerCase())) stop(`This game already belongs to ${origin}, not ${repo}.`);
+    const [, onGitHub] = origin.match(/github\.com[/:](.+?)(?:\.git)?\/?$/i) ?? []; // https or ssh
+    if (onGitHub?.toLowerCase() !== repo.toLowerCase()) stop(`This game already belongs to ${origin}, not ${repo}.`);
+    if (works("gh", ["api", `repos/${repo}`])) {
+      const actual = run("gh", ["api", `repos/${repo}`, "-q", ".visibility"]);
+      if (actual !== github) stop(`${repo} is ${actual} on GitHub, so use --github ${actual}.`);
+    }
   } else if (works("gh", ["api", `repos/${repo}`])) stop(`You already have a GitHub repo called ${repo}. Choose another name.`);
 }
 
@@ -224,6 +230,7 @@ const CHECKS_RULESET = {
       type: "required_status_checks",
       parameters: {
         strict_required_status_checks_policy: false,
+        // Job names in every starter's check.yml. A name that never reports blocks all merging.
         required_status_checks: [{ context: "syntax" }, { context: "smoke-tests" }],
       },
     },
@@ -239,7 +246,7 @@ const REVIEW_RULESET = {
 /**
  * The GitHub steps, in order. Each has the commands it runs, and may have:
  * already (true when an earlier run did it), needed (later steps are pointless without
- * it), tries (for something GitHub takes a moment to notice).
+ * it), id and after (skip this step if the one with that id failed), tries (for something GitHub takes a moment to notice).
  */
 function onlineSteps({ name, github, folder, owner, "no-publish": noPublish }) {
   const repo = `${owner}/${name}`;
@@ -262,6 +269,8 @@ function onlineSteps({ name, github, folder, owner, "no-publish": noPublish }) {
     {
       what: "Send the game to GitHub",
       needed: true,
+      // Once it is there, main moves on by pull request and this copy may be behind.
+      already: () => works("gh", ["api", `repos/${repo}/branches/main`]),
       // Uses gh's sign-in, so it works whatever git itself has saved.
       commands: [["git", ["-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential", "push", "-u", "origin", "main"]]],
     },
@@ -351,7 +360,8 @@ async function putOnline(answers) {
   }
 
   if (!blocked) console.log(`\nThe game is at https://github.com/${owner}/${name}`);
-  if (!answers["no-publish"] && !failed.some((f) => f.needed || f.id === "pages" || f.after)) console.log(`It will be playable in a few minutes at ${pageAddress(answers)}`);
+  const published = !answers["no-publish"] && !blocked && !failed.some((f) => f.id === "pages" || f.after === "pages");
+  if (published) console.log(`It will be playable in a few minutes at ${pageAddress(answers)}`);
   if (!failed.length) return;
   const again = `node "${__filename}" --finish --name ${name} --into "${into}" --github ${github}${answers["no-publish"] ? " --no-publish" : ""}`;
   console.log(`\nThe game on your computer is fine. Steps marked DONE are finished; the others are not set up.`);
