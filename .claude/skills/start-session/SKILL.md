@@ -80,8 +80,8 @@ If undoing removes a finished idea, make sure its box is unticked and other wish
 
 Work only inside this game's folder, and install only its own packages. These project setup files belong to the owner:
 
-- anything in `.github/` or `.claude/`
-- `CLAUDE.md`, `check.js`, `dev.js`, `vite.config.mts`, `tsconfig.json`, `package.json`, `package-lock.json`
+- anything in `.github/`, `.githooks/` or `.claude/`
+- `.gitattributes`, `CLAUDE.md`, `check.js`, `dev.js`, `vite.config.mts`, `tsconfig.json`, `package.json`, `package-lock.json`
 
 If an idea needs one changed, say the owner has to decide, save the idea to the wish list, and offer something that works without it.
 

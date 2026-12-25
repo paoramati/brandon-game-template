@@ -22,8 +22,8 @@ Done when `git log origin/main..HEAD` shows the work. If it shows nothing, say t
 
 Builders only. Run `git diff --name-only origin/main...HEAD`. Stop, without pushing, if it lists any of these:
 
-- anything in `.github/` or `.claude/`
-- `CLAUDE.md`, `check.js`, `dev.js`, `vite.config.mts`, `tsconfig.json`, `package.json`, `package-lock.json`
+- anything in `.github/`, `.githooks/` or `.claude/`
+- `.gitattributes`, `CLAUDE.md`, `check.js`, `dev.js`, `vite.config.mts`, `tsconfig.json`, `package.json`, `package-lock.json`
 
 Tell the builder a file that runs the project has changed, so the owner needs to decide first. Name the file, and say what changed, for the owner. Continue only when the owner says so.
 

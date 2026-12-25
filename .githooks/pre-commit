@@ -1,0 +1,11 @@
+#!/bin/sh
+# Stops a commit that would break a starter's type check. npm install inside a
+# starter turns this on.
+for starter in starters/*/; do
+  git diff --cached --quiet -- "$starter" && continue
+  if [ -d "$starter/node_modules" ]; then
+    node "$starter/check.js" || exit 1
+  else
+    echo "Type check skipped for $starter: run npm install in it to turn it on." >&2
+  fi
+done
