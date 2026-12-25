@@ -58,7 +58,7 @@ const stop = (message) => {
 function run(command, args, { cwd, input } = {}) {
   const { status, stdout, stderr, error } = spawnSync(command, args, { cwd, input, encoding: "utf8" });
   if (error) throw new Error(error.code === "ENOENT" ? `${command} is not installed` : error.message);
-  if (status !== 0) throw new Error((stderr || stdout).trim() || `${command} failed`);
+  if (status !== 0) throw Object.assign(new Error((stderr || stdout).trim() || `${command} failed`), { status });
   return stdout.trim();
 }
 const works = (...args) => {
@@ -179,7 +179,8 @@ function githubAccount() {
     const scopes = reply.match(/^x-oauth-scopes:(.*)$/im)?.[1];
     return { login: JSON.parse(reply.slice(reply.indexOf("{"))).login, scopes };
   } catch (error) {
-    if (/auth login|HTTP 401|gh is not installed/i.test(error.message)) return undefined;
+    // gh exits with 4 when it needs a sign-in.
+    if (error.status === 4 || /HTTP 401|gh is not installed/.test(error.message)) return undefined;
     stop(`Could not reach GitHub, so nothing was changed: ${error.message}`);
   }
 }
