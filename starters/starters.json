@@ -1,0 +1,10 @@
+[
+  {
+    "name": "canvas",
+    "description": "A tiny star-catching game drawn on a canvas. Best for small, simple games."
+  },
+  {
+    "name": "phaser",
+    "description": "A run, jump and shoot side-scroller with gamepad support, made with Phaser 4. Best for bigger games."
+  }
+]
