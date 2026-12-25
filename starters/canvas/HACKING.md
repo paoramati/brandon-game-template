@@ -35,4 +35,4 @@ npm test        # build, then the browser tests (npx playwright install chromium
 
 ## Sharing a change
 
-Changes go on a branch and reach `main` through a pull request. GitHub then publishes the game. (With Claude, just say "share this with dad".)
+Changes go on a branch and reach `main` through a pull request. GitHub then checks the game, and publishes it if publishing is set up.

@@ -1,23 +1,24 @@
+# Checks every starter. Each starter's own .github/ is for the games made from it.
 name: Check
 on: [push, pull_request]
 jobs:
-  syntax:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci --no-audit --no-fund
-      - run: node check.js
-  smoke-tests:
+  starter:
+    name: ${{ matrix.starter }} ${{ matrix.command }}
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        starter: [canvas, phaser]
+        command: [check, test]
+    defaults:
+      run:
+        working-directory: starters/${{ matrix.starter }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: starters/${{ matrix.starter }}/package-lock.json
       - run: npm ci --no-audit --no-fund
-      - run: npm test
+      - run: npm run ${{ matrix.command }}

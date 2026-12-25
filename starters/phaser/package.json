@@ -1,5 +1,5 @@
 {
-  "name": "zenon-game",
+  "name": "my-game",
   "private": true,
   "scripts": {
     "dev": "vite",
@@ -7,6 +7,9 @@
     "preview": "vite preview",
     "check": "node check.js",
     "test": "vite build && node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "phaser": "4.3.0"
   },
   "devDependencies": {
     "playwright": "1.57.0",

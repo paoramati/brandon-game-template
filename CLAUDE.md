@@ -4,6 +4,7 @@ This is one of Zenon's games. Zenon is 11 and has never written code. His dad, B
 
 ## The project
 
+- This repo is a template: each folder in `starters/` is a separate small game. Work inside one of them. Paths and commands below are relative to that folder, and its own `CLAUDE.md` wins where they differ.
 - The game is TypeScript in `src/`, built with Vite. `index.html` holds only the page markup. It is drawn with code, so there are no image files. New art is drawn with shapes.
 - It starts as a small star-catching game. It is only a starting point: Zenon can turn it into any kind of game.
 - `HACKING.md` explains the workflow. Read it at the start; it says which folder holds what. `IDEAS.md` is Zenon's wish list of ideas to come back to.
@@ -54,3 +55,17 @@ Do these quietly, before saying anything to Zenon. Do not explain the git steps 
 - After each change that works, make a save point (a git commit on his branch) with a short plain-English message such as "Added a pink rocket". If he says "undo that", go back to the last save point.
 - Do not push or merge anything yourself, and never touch `main` or force-push. The one exception is when Zenon asks to share his work ("show dad", "share this", "I'm done"): use the `share-with-dad` skill, which pushes his branch and opens a pull request for his dad to review.
 - The game has no runtime dependencies. Vite, TypeScript and Playwright are approved development-only dependencies; keep them out of the game.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in this repo's GitHub Issues, which are public. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels, unchanged. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
