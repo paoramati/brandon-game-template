@@ -33,19 +33,28 @@ async function take(browser, url, { name, setup, hold = [], until }) {
   );
   const level = `window.game.scene.getScene("level")`;
   if (setup) await page.evaluate(`(${setup})(${level})`);
+  // A jump key that is already down when the level starts is ignored, so let it start.
+  await page.evaluate(
+    () =>
+      new Promise((done) => {
+        let frames = 0;
+        const count = () => ++frames === 3 && (window.game.events.off("postrender", count), done());
+        window.game.events.on("postrender", count);
+      }),
+  );
   for (const key of hold) await page.keyboard.down(key);
   // Checked after each frame, so the freeze lands on the very frame that matched.
   await page.evaluate(`new Promise((done, fail) => {
-    const until = ${until ?? "() => true"};
     let frames = 0;
+    const until = ${until ?? "() => ++frames > 5"};
     const look = () => {
-      if (++frames < 5 || !until(${level})) return;
+      if (!until(${level})) return;
       window.game.events.off("postrender", look);
       window.game.loop.sleep();
       done();
     };
     window.game.events.on("postrender", look);
-    setTimeout(() => fail(new Error("The scene never happened")), 15000);
+    setTimeout(() => fail(new Error("${name}: the scene never happened")), 15000);
   })`);
   const player = await page.evaluate(() => {
     const scene = window.game.scene.getScene("level");
@@ -111,7 +120,9 @@ async function main() {
   const outDir = path.join(__dirname, "node_modules", ".shots");
   await build({ root: __dirname, logLevel: "warn", build: { outDir, emptyOutDir: true } });
   const server = await preview({ root: __dirname, build: { outDir }, preview: { port: 4283 } });
-  const browser = await chromium.launch();
+  // Drawn in software from the start. Left to choose, a hidden browser tries the
+  // graphics card, loses it, and freezes for seconds in the middle of a scene.
+  const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   try {
     fs.mkdirSync(values.out, { recursive: true });
     const url = server.resolvedUrls.local[0];
