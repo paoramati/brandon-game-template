@@ -42,6 +42,7 @@ Search `src/` for `TWEAK ME`.
 ```sh
 node check.js   # type check
 npm test        # build, then the browser tests (npx playwright install chromium, once)
+node shots.js   # pictures of the game in shots/, to judge how it looks
 ```
 
 ## Sharing a change

@@ -59,6 +59,7 @@ describe("a game from each starter", { concurrency: true }, () => {
       const git = async (...args) => (await run("git", args, { cwd: game })).out.trim();
       assert.equal(await git("rev-list", "--count", "main"), "1");
       assert.equal(await git("status", "--porcelain"), "");
+      assert.match(await git("ls-files", "-s", ".githooks/pre-commit"), /^100755 /, "the commit hook can run anywhere");
 
       const npm = (command) => run("npm " + command, [], { cwd: game, shell: true });
       const install = await npm("ci --prefer-offline --no-audit --no-fund");

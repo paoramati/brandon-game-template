@@ -46,7 +46,7 @@ const options = {
 
 // Not copied into new games: the wizard itself.
 const TEMPLATE_ONLY_SKILLS = ["new-game"];
-const NOT_COPIED = ["node_modules", "dist", "test-results"];
+const NOT_COPIED = ["node_modules", "dist", "test-results", "shots"];
 
 /** A problem to explain to the person, not a bug. */
 class Stop extends Error {}
@@ -165,6 +165,8 @@ function createLocally({ name, title, starter, builder, folder, owner }) {
 
     run("git", ["init", "-b", "main"], { cwd: folder });
     run("git", ["add", "-A"], { cwd: folder });
+    // Windows has no "can be run" mark, and other computers ignore a hook without it.
+    run("git", ["add", "--chmod=+x", ".githooks/pre-commit"], { cwd: folder });
     run("git", ["commit", "-m", `Start ${title} from the ${starter} starter`], { cwd: folder });
   } catch (error) {
     fs.rmSync(folder, { recursive: true, force: true }); // this run made it, so nothing of yours is in it
