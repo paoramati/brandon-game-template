@@ -1,12 +1,18 @@
-# Zenon game template
+# Game template
 
-A starting point for Zenon's games: TypeScript + Vite, drawn on a canvas, no runtime dependencies. It begins as a tiny star-catching game.
+Starting points for browser games. Each starter is a small, playable game that stands on its own.
 
-- New game: see [NEW-GAME.md](NEW-GAME.md)
-- Working on it: see [HACKING.md](HACKING.md)
-- Wish list: [IDEAS.md](IDEAS.md)
+| Starter                              | What it is                                                       |
+| ------------------------------------ | ---------------------------------------------------------------- |
+| [`starters/canvas`](starters/canvas) | A star-catching game drawn on a canvas, no runtime dependencies  |
+| [`starters/phaser`](starters/phaser) | A run, jump and shoot side-scroller in Phaser 4, gamepad support |
+
+To try one:
 
 ```sh
+cd starters/phaser
 npm install
 node dev.js
 ```
+
+Each starter's `HACKING.md` explains how to change it.
