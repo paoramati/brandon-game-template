@@ -1,5 +1,5 @@
 # Builds the game and publishes it to GitHub Pages.
-# Needs Settings > Pages > Source set to "GitHub Actions".
+# Does nothing until Settings > Pages > Source is set to "GitHub Actions".
 name: Deploy
 on:
   push:
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: ${{ !github.event.repository.is_template }}
+    if: ${{ github.event.repository.has_pages }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
