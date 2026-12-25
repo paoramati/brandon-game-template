@@ -22,3 +22,14 @@ jobs:
           cache-dependency-path: starters/${{ matrix.starter }}/package-lock.json
       - run: npm ci --no-audit --no-fund
       - run: npm run ${{ matrix.command }}
+  # Makes a game from every starter, then runs that game's own checks and tests.
+  wizard:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: starters/*/package-lock.json
+      - run: node --test tests/new-game.test.js
